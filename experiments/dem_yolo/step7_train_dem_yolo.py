@@ -107,12 +107,24 @@ def main():
     dem = DEM().to(device)
 
     # freeze YOLO; DEM is the trainable part
+    # for p in det_model.parameters():
+        # p.requires_grad = False
+
+    # optimizer = torch.optim.Adam(dem.parameters(), lr=1e-3)
+    # epochs = 15  # you can increase later once it's stable
+    
+    # unfreeze detector for joint fine-tuning
     for p in det_model.parameters():
-        p.requires_grad = False
+        p.requires_grad = True
 
-    optimizer = torch.optim.Adam(dem.parameters(), lr=1e-3)
-    epochs = 15  # you can increase later once it's stable
-
+    optimizer = torch.optim.Adam(
+        [
+            {"params": dem.parameters(), "lr": 1e-3},   # DEM: higher LR
+            {"params": det_model.parameters(), "lr": 1e-4},  # YOLO: smaller LR
+        ]
+    )
+    epochs = 8
+    
     print(
         f"Total trainable params – DEM: "
         f"{sum(p.numel() for p in dem.parameters() if p.requires_grad):,}"
@@ -151,7 +163,8 @@ def main():
             exp_loss = loss_exposure(enhanced, target=0.6)
             col_loss = loss_color(enhanced)
 
-            total_loss = det_loss + 0.1 * exp_loss + 0.1 * col_loss
+            # total_loss = det_loss + 0.1 * exp_loss + 0.1 * col_loss
+            total_loss = det_loss + 0.05 * exp_loss + 0.01 * col_loss
 
             optimizer.zero_grad()
             total_loss.backward()

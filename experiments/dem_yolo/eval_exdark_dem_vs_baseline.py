@@ -20,7 +20,7 @@ USE_DEM = True  # set False for baseline, True for DEM+YOLO
 
 # Paths
 BEST_WEIGHTS = Path("runs/detect/train4/weights/best.pt")    # baseline YOLO
-DEM_CKPT = Path("runs/dem_yolo/dem_epoch15.pt")              # your best DEM epoch
+DEM_CKPT = Path("runs/dem_yolo/dem_epoch8.pt")              # your best DEM epoch
 VAL_IMAGES_DIR = Path("data/ExDark_yolo/images/val")
 VAL_LABELS_DIR = Path("data/ExDark_yolo/labels/val")
 
